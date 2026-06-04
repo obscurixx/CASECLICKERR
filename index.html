@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Clicker — кейсы и апгрейд</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <a href="../futa-team/index.html" class="team-promo" target="_blank" rel="noopener noreferrer" title="FUTA TEAM">
+    <img src="assets/futa-team.png" alt="FUTA TEAM — наша команда" width="280" height="48" />
+  </a>
+
+  <header class="topbar">
+    <a href="#clicker" class="logo" data-nav="clicker">
+      <span class="logo-icon">◆</span>
+      <span class="logo-text">CASE<span>CLICKER</span></span>
+    </a>
+    <nav class="main-nav">
+      <button type="button" class="nav-btn active" data-nav="clicker">Кликер</button>
+      <button type="button" class="nav-btn" data-nav="cases">Кейсы</button>
+      <button type="button" class="nav-btn" data-nav="upgrader">Апгрейд</button>
+      <button type="button" class="nav-btn" data-nav="inventory">Инвентарь</button>
+    </nav>
+    <div class="balance-wrap">
+      <span class="balance-label">Баланс</span>
+      <span class="balance-value" id="balanceDisplay">0</span>
+      <span class="balance-currency">₽</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- CLICKER -->
+    <section id="page-clicker" class="page active">
+      <div class="clicker-layout">
+        <aside class="clicker-stats panel">
+          <h2>Статистика</h2>
+          <dl class="stat-list">
+            <div><dt>Всего кликов</dt><dd id="statClicks">0</dd></div>
+            <div><dt>За клик</dt><dd id="statPerClick">1</dd></div>
+            <div><dt>В секунду</dt><dd id="statPerSec">0</dd></div>
+            <div><dt>Множитель</dt><dd id="statMultiplier" title="Увеличивает доход с клика и авто-кликера">×1</dd></div>
+          </dl>
+        </aside>
+
+        <div class="clicker-center">
+          <p class="clicker-hint">Кликай — зарабатывай на кейсы и апгрейд</p>
+          <button type="button" class="click-btn" id="mainClickBtn" aria-label="Клик">
+            <span class="click-btn-ring"></span>
+            <span class="click-btn-inner">
+              <span class="click-btn-icon">+</span>
+              <span class="click-btn-label" id="clickGainPreview">+1</span>
+            </span>
+          </button>
+          <div class="click-floats" id="clickFloats" aria-hidden="true"></div>
+        </div>
+
+        <aside class="clicker-upgrades panel">
+          <h2>Улучшения</h2>
+          <div class="upgrade-list" id="upgradeList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CASES -->
+    <section id="page-cases" class="page">
+      <div class="page-header">
+        <h1>Открытие кейсов</h1>
+        <p>Трать заработанные монеты — выигрывай скины</p>
+      </div>
+      <div class="case-filters">
+        <button type="button" class="filter-btn active" data-filter="all">Все</button>
+        <button type="button" class="filter-btn" data-filter="summer">Летние</button>
+        <button type="button" class="filter-btn" data-filter="budget">До 100₽</button>
+        <button type="button" class="filter-btn" data-filter="mid">100–500₽</button>
+        <button type="button" class="filter-btn" data-filter="premium">500+₽</button>
+      </div>
+      <div class="cases-grid" id="casesGrid"></div>
+    </section>
+
+    <!-- UPGRADER -->
+    <section id="page-upgrader" class="page">
+      <div class="page-header">
+        <h1>Апгрейд скинов</h1>
+        <p>Рискни предмет — получи более редкий или потеряй всё</p>
+      </div>
+      <div class="upgrader-layout">
+        <div class="upgrade-slot panel" id="upgradeSourceSlot">
+          <span class="slot-label">Ваш предмет</span>
+          <div class="slot-empty">Выберите из инвентаря</div>
+        </div>
+
+        <div class="upgrade-wheel-wrap">
+          <div class="fortune-wheel-stage">
+            <div class="fortune-pointer" aria-hidden="true"></div>
+            <div class="fortune-wheel" id="fortuneWheel">
+              <div class="fortune-wheel-inner" id="fortuneWheelInner"></div>
+            </div>
+            <div class="fortune-hub" aria-hidden="true"></div>
+          </div>
+          <div class="fortune-legend">
+            <span class="fortune-legend-item fortune-legend-item--win">Зелёная — успех</span>
+            <span class="fortune-legend-item fortune-legend-item--lose">Красная — провал</span>
+          </div>
+          <div class="upgrade-chance" id="upgradeChance">—</div>
+          <button type="button" class="upgrade-roll-btn" id="upgradeRollBtn" disabled>
+            Крутить
+          </button>
+          <p class="upgrade-note" id="upgradeNote">Выберите предмет и цель</p>
+        </div>
+
+        <div class="upgrade-slot panel" id="upgradeTargetSlot">
+          <span class="slot-label">Цель апгрейда</span>
+          <div class="slot-empty">Выберите скин</div>
+        </div>
+      </div>
+
+      <div class="upgrade-picks">
+        <div class="upgrade-picks-col panel">
+          <h3>Из инвентаря</h3>
+          <div class="skin-picker" id="upgradeInventoryPicker"></div>
+        </div>
+        <div class="upgrade-picks-col panel">
+          <h3>Цели (дороже)</h3>
+          <div class="skin-picker" id="upgradeTargetPicker"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="page-inventory" class="page">
+      <div class="page-header inventory-header">
+        <div>
+          <h1>Инвентарь</h1>
+          <p id="inventoryCount">0 предметов</p>
+        </div>
+        <button type="button" class="btn btn-ghost hidden" id="sellAllBtn">Продать всё</button>
+      </div>
+      <div class="inventory-grid" id="inventoryGrid"></div>
+      <p class="inventory-empty hidden" id="inventoryEmpty">Пока пусто. Откройте кейс или заработайте в кликере. Скины можно продать за полную цену.</p>
+    </section>
+  </main>
+
+  <!-- Case open modal -->
+  <div class="modal hidden" id="caseModal" role="dialog" aria-modal="true" aria-labelledby="caseModalTitle">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-box modal-box--wide">
+      <button type="button" class="modal-close" data-close-modal aria-label="Закрыть">×</button>
+      <h2 id="caseModalTitle">Кейс</h2>
+      <p class="modal-price">
+        <strong id="caseModalPrice">0</strong> ₽ × <span id="caseQtyDisplay">1</span> =
+        <strong id="caseTotalPrice">0</strong> ₽
+      </p>
+      <div class="case-qty">
+        <span class="case-qty-label">Открыть сразу:</span>
+        <div class="case-qty-btns" id="caseQtyBtns"></div>
+      </div>
+      <div class="roulettes-multi" id="roulettesMulti"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="openCaseBtn">Открыть</button>
+        <button type="button" class="btn btn-ghost" data-close-modal>Отмена</button>
+      </div>
+      <div class="case-result hidden" id="caseResult">
+        <p>Вы выиграли (<span id="resultCount">0</span>):</p>
+        <div class="result-grid" id="resultGrid"></div>
+        <button type="button" class="btn btn-primary" data-close-modal>Забрать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade result toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
